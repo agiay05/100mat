@@ -1,0 +1,88 @@
+
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Дент-Дуэль</title>
+<meta name="claude:search" content="Дуэль по правовой грамотности в стоматологии на русском языке. Игрок отвечает на вопросы против компьютера или друга, и за верный ответ соперник теряет зуб. Викторина в стиле файтинга.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#dcefed;--card:#fff;--ink:#123a44;--acc:#c22f62;--line:#8fc4c0;--ok:#197a4b;--on:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e272e;--card:#163942;--ink:#e6f6f4;--acc:#ff7ba6;--line:#35656b;--ok:#6fe0a6;--on:#10252b}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e272e;--card:#163942;--ink:#e6f6f4;--acc:#ff7ba6;--line:#35656b;--ok:#6fe0a6;--on:#10252b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:20px 16px}
+h1{font-size:2.6rem;margin:0 0 4px}
+label{display:block;margin:12px 0 4px;font-weight:600}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;width:100%}
+button{cursor:pointer;text-align:left;margin-top:8px}
+.go{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700;text-align:center;margin-top:18px}
+.ok{border-color:var(--ok);border-width:4px}.bad{border-color:var(--acc);border-style:dashed;border-width:4px}
+.row{display:flex;gap:12px}.row>div{flex:1}
+.jaw{font-size:1.35rem;letter-spacing:2px}
+.lost{opacity:.15}
+.turn{color:var(--acc);font-weight:700}
+</style></head><body><main id="app"></main>
+<script>
+const Q={
+R:[["Какой закон — основной об охране здоровья граждан в РФ?","323-ФЗ","152-ФЗ","44-ФЗ","273-ФЗ"],
+["Что такое врачебная тайна по закону?","Сведения об обращении за помощью, здоровье и диагнозе","Только диагноз","Только результаты анализов","Только паспортные данные"],
+["Можно ли пациенту выбрать лечащего врача?","Да, с учётом согласия врача","Нет, никогда","Только в платной клинике","Только по решению суда"],
+["Может ли пациент отказаться от лечения?","Да, ему разъясняют последствия","Нет","Только до первого приёма","Только с согласия главврача"],
+["Что вправе получить пациент по запросу?","Копии своих медицинских документов","Личное дело врача","Карты других пациентов","Ключ от архива"],
+["Выложить фото рта пациента с его именем без согласия…","Нельзя: это разглашение тайны","Можно всегда","Можно студенту","Можно, если фото красивое"]],
+D:[["Что обязательно получить до медицинского вмешательства?","Информированное добровольное согласие","Справку с работы","Чек об оплате","Согласие соседа"],
+["С какого возраста обычно пациент сам даёт согласие на лечение?","С 15 лет","С 10 лет","С 21 года","С 12 лет"],
+["Кто даёт согласие за ребёнка 8 лет?","Законный представитель","Сам ребёнок","Классный руководитель","Любой взрослый"],
+["Как оформляют отказ от медицинского вмешательства?","Письменно или электронно с подписью","Только устно","Никак","Звонком другу"],
+["Данные о здоровье по 152-ФЗ — это…","Специальная категория персональных данных","Открытые данные","Коммерческая реклама","Обезличенные всегда"],
+["Что нужно клинике для стоматологической деятельности?","Медицинская лицензия","Только вывеска","Только аренда","Диплом директора школы"]],
+E:[["Как часто врач проходит периодическую аккредитацию?","Раз в 5 лет","Раз в год","Раз в 10 лет","Один раз в жизни"],
+["Может ли студент 1 курса самостоятельно лечить пациентов?","Нет","Да, друзей","Да, за деньги","Да, после сессии"],
+["Статья 124 УК РФ — это…","Неоказание помощи больному","Кража","Хулиганство","Мошенничество"],
+["Какой закон защищает пациента платной клиники как потребителя?","О защите прав потребителей","О рекламе лекарств","О недрах","О связи"],
+["Кто контролирует качество и безопасность медицинской деятельности?","Росздравнадзор","Роскосмос","Росстат","Росреестр"],
+["Врач заметил свою ошибку в карте. Как поступить?","Оформить датированное исправление с подписью","Вырвать лист","Замазать корректором","Переписать карту тайком"]]};
+
+const T={R:'Права пациента',D:'Согласие и документы',E:'Ответственность врача'};
+const V={'Аудитория':'#fdf3dc','Главный корпус КБГУ':'#dcefff','СГЭИ':'#e8e6ff','ИНЭС «Арман»':'#ffe8df'};
+const F=['🧑‍⚕️ Джамал, 1 курс','👨‍⚕️ Курбан, 1 курс'];
+const app=document.getElementById('app'),mix=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let P,turn,deck,bot,skill,topic,place;
+function menu(){
+const opts=F.map((f,i)=>`<option value="${i}">${f}</option>`).join('');
+app.innerHTML=`<h1>Дент-Дуэль</h1><p>Правовая грамотность стоматолога. Верный ответ выбивает сопернику зуб. У каждого их по 8.</p>
+<label for="v">Где проходит дуэль</label><select id="v">${Object.keys(V).map(k=>`<option>${k}</option>`).join('')}</select>
+<label for="q">Тема</label><select id="q"><option value="">Все темы</option>${Object.keys(T).map(k=>`<option value="${k}">${T[k]}</option>`).join('')}</select>
+<label for="m">Соперник</label><select id="m"><option value=".5">Компьютер: интерн</option><option value=".7">Компьютер: врач</option><option value=".9">Компьютер: профессор</option><option value="0">Друг на этом телефоне</option></select>
+<label for="n0">Твоё имя</label><input id="n0" placeholder="Игрок 1" maxlength="16"><label for="f0">Твой боец</label><select id="f0">${opts}</select>
+<label for="n1">Имя соперника</label><input id="n1" placeholder="Соперник" maxlength="16"><label for="f1">Боец соперника</label><select id="f1">${opts}</select>
+<button class="go" id="s">Начать бой</button>`;
+const $=id=>document.getElementById(id);$('f1').value=1;
+$('s').onclick=()=>{topic=$('q').value;place=$('v').value;document.body.style.setProperty('--bg',matchMedia('(prefers-color-scheme:dark)').matches?'#0e272e':V[place]);skill=+$('m').value;bot=skill>0;
+P=[0,1].map(i=>({n:$('n'+i).value.trim()||['Джамал','Курбан'][$('f'+i).value],f:F[$('f'+i).value],t:8}));
+turn=0;deck=[];ask()};
+}
+function hud(){return `<p>📍 ${place}</p><div class="row">${P.map((p,i)=>`<div class="${i==turn?'turn':''}">${p.f}<br>${esc(p.n)}<div class="jaw" role="img" aria-label="Зубов: ${p.t}">${[...Array(8)].map((_,k)=>`<span class="${k<p.t?'':'lost'}">🦷</span>`).join('')}</div></div>`).join('')}</div>`}
+function ask(){
+if(!deck.length)deck=mix(topic?Q[topic]:Object.values(Q).flat());
+const [q,right,...wrong]=deck.pop(),ans=mix([right,...wrong]),cpu=bot&&turn==1;
+app.innerHTML=hud()+`<h2>${q}</h2>${ans.map(a=>`<button class="a">${a}</button>`).join('')}<p id="r" aria-live="polite">${cpu?'Компьютер думает…':'Отвечает '+esc(P[turn].n)}</p>`;
+const B=[...app.querySelectorAll('.a')];
+const pick=b=>{
+B.forEach(x=>{x.disabled=true;if(x.textContent==right){x.className='a ok';x.textContent='✓ '+right}});
+const win=b.textContent=='✓ '+right;
+if(win)P[1-turn].t--;else{b.className='a bad';b.textContent='✗ '+b.textContent}
+app.querySelector('.row').previousElementSibling.remove();app.querySelector('.row').outerHTML=hud();
+document.getElementById('r').textContent=win?'Точно! Соперник теряет зуб.':'Мимо. Зубы соперника целы.';
+const n=document.createElement('button');n.className='go';
+const over=P[1-turn].t==0;n.textContent=over?'Кто победил':'Дальше';
+n.onclick=()=>{if(over)return end();turn=1-turn;ask()};app.append(n);
+};
+if(cpu){B.forEach(b=>b.disabled=true);setTimeout(()=>pick(Math.random()<skill?B.find(b=>b.textContent==right):mix(B.filter(b=>b.textContent!=right))[0]),1300)}
+else B.forEach(b=>b.onclick=()=>pick(b));
+}
+function end(){app.innerHTML=`<h1>🏆 ${esc(P[turn].n)}</h1><p>${P[turn].f} побеждает. Осталось зубов: ${P[turn].t} из 8.</p><button class="go" id="s">Новый бой</button>`;document.getElementById('s').onclick=menu}
+menu();
+</script></body></html>
+Отображается файл "dent-duel.html"
