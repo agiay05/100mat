@@ -269,7 +269,10 @@ main{padding-top:52px}.tm{background:#d7ecf1;border-radius:9px}
     <div class="cl">Время на ответ</div><div class="row" id="qts"></div><div class="row"><input type="number" id="qtc" min="3" max="600" placeholder="Своё время, сек (3–600)" style="width:230px;font:inherit;font-weight:800;padding:9px 11px;background:#0b0b0e;color:#fff;border:2px solid #3a3c46;border-radius:5px"></div><div class="row"><button id="ambb"></button></div>
     <div class="cl">Темы вопросов</div><div class="row" id="cats"></div>
     <details class="dt"><summary>⌨ Горячие клавиши</summary><div class="dtb"><p class="hint" style="margin-top:0">Нажми на кнопку, затем на нужную клавишу. Esc — пауза в дуэли.</p><div id="kbs"></div><div class="row"><button id="kbr">Сбросить</button></div><div class="hint c" id="kbm"></div></div></details>
-    <details class="dt"><summary>📂 Свои вопросы</summary><div class="dtb">
+    <details class="dt" id="mus"><summary>🎵 Моя музыка для дуэли</summary><div class="dtb">
+<div class="row"><button id="muadd">➕ Добавить песни</button></div><input type="file" id="muf" accept="audio/*,.mp3,.m4a,.wav,.ogg" multiple hidden>
+<div id="mulist"></div><div class="row"><label class="hint">Громкость <input type="range" id="muvol" min="0" max="100"></label></div><div class="hint c" id="mums"></div></div></details>
+<details class="dt"><summary>📂 Свои вопросы</summary><div class="dtb">
       <p class="hint" style="margin-top:0">Одна строка = один вопрос. Формат: <b>вопрос; верный ответ; неверный; неверный; неверный</b> (разделитель ; или | или Tab). Или просто пары <b>слово; перевод</b> (от 2 строк): неверные ответы подберутся сами. Строки с # игнорируются.</p>
       <textarea id="uq" placeholder="apple; яблоко&#10;table; стол&#10;She ___ home; goes; go; going; gone"></textarea>
       <div class="row">
@@ -804,5 +807,29 @@ KC.set(c);KC=null;sv();applyKeys();setupUI();$('kbm').textContent='✅ Сохр�
 $('kbr').onclick=()=>{S.keys=JSON.parse(JSON.stringify(DK));sv();applyKeys();setupUI();$('kbm').textContent='Сброшено'};
 setupUI();
 </script>
+<script>
+/* своя музыка: хранится в IndexedDB этого браузера */
+(()=>{const au=new Audio();let list=[],i=0,db=null,url='',was=false;
+let v=60;try{v=+(localStorage.getItem('sd-vol')??60)}catch(e){}au.volume=v/100;$('muvol').value=v;
+$('muvol').oninput=e=>{au.volume=e.target.value/100;try{localStorage.setItem('sd-vol',e.target.value)}catch(x){}};
+const load=()=>{if(url)URL.revokeObjectURL(url);url='';if(!list.length){au.removeAttribute('src');return}i%=list.length;url=URL.createObjectURL(list[i].blob);au.src=url};
+const draw=()=>{const b=$('mulist');b.innerHTML='';list.forEach((t,n)=>{const r=document.createElement('div');r.className='mgr';r.innerHTML='<div class="mn"></div><button>🗑</button>';r.firstChild.textContent='🎵 '+t.name;
+r.lastChild.onclick=()=>{if(db&&t.id!=null)db.transaction('t','readwrite').objectStore('t').delete(t.id);list.splice(n,1);i=0;load();draw()};b.appendChild(r)});
+if(!list.length)b.innerHTML='<div class="hint c">Песен пока нет.</div>'};
+$('muadd').onclick=()=>$('muf').click();
+$('muf').onchange=e=>{[...e.target.files].forEach(file=>{const t={name:file.name,blob:file};list.push(t);
+const fail=()=>$('mums').textContent='Не удалось сохранить песню: она будет играть только до закрытия страницы.';
+if(!db)return fail();try{const q=db.transaction('t','readwrite').objectStore('t').add({name:t.name,blob:file});q.onsuccess=()=>t.id=q.result;q.onerror=fail}catch(x){fail()}});
+e.target.value='';if(!au.src)load();draw()};
+au.onended=()=>{i++;load();sync()};
+function sync(){const on=list.length&&S.snd&&!$('game').hidden&&G&&!G.over&&!G.paused&&!document.hidden;
+if(on){stopAmb();if(au.paused)au.play().catch(()=>{})}else if(!au.paused)au.pause();
+const g=!$('game').hidden&&G&&!G.over;if(was&&!g&&list.length){i++;load()}was=!!g}
+document.addEventListener('click',sync);document.addEventListener('visibilitychange',sync);setInterval(sync,300);
+try{const r=indexedDB.open('sd-music',1);r.onupgradeneeded=()=>r.result.createObjectStore('t',{keyPath:'id',autoIncrement:true});
+r.onsuccess=()=>{db=r.result;const q=db.transaction('t').objectStore('t').getAll();q.onsuccess=()=>{list=q.result.concat(list);load();draw()}}}catch(e){}
+draw()})();
+</script>
 </body>
 </html>
+Отображается файл "STOMATO_DUEL.html"
